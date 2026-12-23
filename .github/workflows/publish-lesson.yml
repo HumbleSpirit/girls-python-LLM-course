@@ -1,0 +1,35 @@
+name: Publish Lesson
+
+on:
+  workflow_dispatch:
+    inputs:
+      date:
+        description: "Lesson date (YYYY-MM-DD)"
+        required: true
+        type: string
+      html_b64:
+        description: "Base64-encoded printable HTML"
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Write lesson HTML
+        shell: bash
+        run: |
+          mkdir -p "lessons/${{ inputs.date }}"
+          echo "${{ inputs.html_b64 }}" | base64 -d > "lessons/${{ inputs.date }}/lesson.html"
+      - name: Commit and push
+        shell: bash
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add "lessons/${{ inputs.date }}/lesson.html"
+          git diff --staged --quiet || git commit -m "Add lesson ${{ inputs.date }}"
+          git push
